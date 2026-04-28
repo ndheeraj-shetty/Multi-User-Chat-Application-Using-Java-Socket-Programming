@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NexusChat — A premium dark-themed multi-user real-time chat application built with Java WebSocket, JDBC, and multithreading.">
+    <title>NexusChat — Multi-User Chat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ═══════════════ ANIMATED BACKGROUND ═══════════════ -->
+    <div class="bg-grid"></div>
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+
+    <!-- ═══════════════ AUTH SCREEN ═══════════════ -->
+    <div id="auth-screen" class="screen active">
+        <div class="auth-container">
+            <div class="auth-brand">
+                <div class="brand-icon">
+                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                        <defs>
+                            <linearGradient id="brandGrad" x1="0" y1="0" x2="48" y2="48">
+                                <stop offset="0%" stop-color="#6c5ce7"/>
+                                <stop offset="100%" stop-color="#a855f7"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="4" y="8" width="40" height="32" rx="8" stroke="url(#brandGrad)" stroke-width="2.5" fill="none"/>
+                        <circle cx="16" cy="24" r="3" fill="#a855f7"/>
+                        <circle cx="24" cy="24" r="3" fill="#8b5cf6"/>
+                        <circle cx="32" cy="24" r="3" fill="#6c5ce7"/>
+                    </svg>
+                </div>
+                <h1 class="brand-title">Nexus<span>Chat</span></h1>
+                <p class="brand-subtitle">Real-time multi-user messaging</p>
+            </div>
+
+            <div class="auth-card">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
+                    <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Sign Up</button>
+                    <div class="tab-indicator" id="tab-indicator"></div>
+                </div>
+
+                <!-- Login Form -->
+                <form id="login-form" class="auth-form active" onsubmit="handleLogin(event)">
+                    <div class="input-group">
+                        <label for="login-username">Username</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                            <input type="text" id="login-username" placeholder="Enter your username" required autocomplete="username" minlength="3">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="login-password">Password</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                            <input type="password" id="login-password" placeholder="Enter your password" required minlength="4">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" id="btn-login">
+                        <span>Sign In</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </button>
+                </form>
+
+                <!-- Register Form -->
+                <form id="register-form" class="auth-form" onsubmit="handleRegister(event)">
+                    <div class="input-group">
+                        <label for="reg-username">Username</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                            <input type="text" id="reg-username" placeholder="Choose a username" required minlength="3">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="reg-password">Password</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                            <input type="password" id="reg-password" placeholder="Create a password" required minlength="4">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="reg-confirm">Confirm Password</label>
+                        <div class="input-wrapper">
+                            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            </svg>
+                            <input type="password" id="reg-confirm" placeholder="Confirm your password" required minlength="4">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" id="btn-register">
+                        <span>Create Account</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                    </button>
+                </form>
+
+                <div id="auth-message" class="auth-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ CHAT SCREEN ═══════════════ -->
+    <div id="chat-screen" class="screen">
+        <div class="chat-layout">
+
+            <!-- ─── Sidebar ─── -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-brand">
+                        <svg width="28" height="28" viewBox="0 0 48 48" fill="none">
+                            <rect x="4" y="8" width="40" height="32" rx="8" stroke="url(#brandGrad)" stroke-width="2.5" fill="none"/>
+                            <circle cx="16" cy="24" r="3" fill="#a855f7"/>
+                            <circle cx="24" cy="24" r="3" fill="#8b5cf6"/>
+                            <circle cx="32" cy="24" r="3" fill="#6c5ce7"/>
+                        </svg>
+                        <span class="sidebar-title">Nexus<span>Chat</span></span>
+                    </div>
+                    <button class="sidebar-close" id="sidebar-close" onclick="toggleSidebar()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <!-- User Info -->
+                <div class="user-card" id="user-card">
+                    <div class="user-avatar" id="user-avatar">?</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-name">User</span>
+                        <span class="user-status">● Online</span>
+                    </div>
+                    <button class="btn-logout" id="btn-logout" onclick="handleLogout()" title="Logout">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    </button>
+                </div>
+
+                <!-- Chat Rooms -->
+                <div class="sidebar-section">
+                    <div class="section-header">
+                        <h3>Chat Rooms</h3>
+                        <button class="btn-icon" id="btn-create-room" onclick="showCreateRoom()" title="Create Room">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                        </button>
+                    </div>
+                    <div id="create-room-input" class="create-room-input hidden">
+                        <input type="text" id="new-room-name" placeholder="Room name..." maxlength="50">
+                        <button onclick="createRoom()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        </button>
+                    </div>
+                    <ul class="room-list" id="room-list">
+                        <!-- Rooms populated by JS -->
+                    </ul>
+                </div>
+
+                <!-- Online Users -->
+                <div class="sidebar-section">
+                    <div class="section-header">
+                        <h3>Online Users</h3>
+                        <span class="badge" id="online-count">0</span>
+                    </div>
+                    <ul class="user-list" id="user-list">
+                        <!-- Users populated by JS -->
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- ─── Main Chat Area ─── -->
+            <main class="chat-main">
+                <!-- Chat Header -->
+                <header class="chat-header">
+                    <button class="btn-menu" id="btn-menu" onclick="toggleSidebar()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <div class="room-info">
+                        <h2 id="current-room-name"># General</h2>
+                        <span id="current-room-desc" class="room-desc">Welcome to the chat</span>
+                    </div>
+                    <div class="header-actions">
+                        <div class="connection-status" id="connection-status">
+                            <span class="status-dot"></span>
+                            <span class="status-text">Connected</span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Messages Area -->
+                <div class="messages-container" id="messages-container">
+                    <div class="messages-scroll" id="messages-scroll">
+                        <div class="welcome-message" id="welcome-message">
+                            <div class="welcome-icon">
+                                <svg width="64" height="64" viewBox="0 0 48 48" fill="none">
+                                    <rect x="4" y="8" width="40" height="32" rx="8" stroke="url(#brandGrad)" stroke-width="2" fill="none" opacity="0.5"/>
+                                    <circle cx="16" cy="24" r="3" fill="#a855f7" opacity="0.6"/>
+                                    <circle cx="24" cy="24" r="3" fill="#8b5cf6" opacity="0.6"/>
+                                    <circle cx="32" cy="24" r="3" fill="#6c5ce7" opacity="0.6"/>
+                                </svg>
+                            </div>
+                            <h3>Welcome to <span># General</span></h3>
+                            <p>This is the beginning of the conversation. Say hello!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Typing Indicator -->
+                <div class="typing-indicator hidden" id="typing-indicator">
+                    <div class="typing-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <span class="typing-text" id="typing-text">Someone is typing...</span>
+                </div>
+
+                <!-- Message Input -->
+                <div class="message-input-area">
+                    <form class="message-form" id="message-form" onsubmit="sendMessage(event)">
+                        <div class="input-bar">
+                            <input type="text" id="message-input" placeholder="Type a message..." autocomplete="off" maxlength="2000">
+                            <button type="submit" class="btn-send" id="btn-send" title="Send Message">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="22" y1="2" x2="11" y2="13"/>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
