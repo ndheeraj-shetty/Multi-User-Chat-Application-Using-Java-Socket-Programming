@@ -1,94 +1,145 @@
-# 💬 Multi-User Chat Application (Java)
-
-## 📌 Project Overview
-
-The Multi-User Chat Application is a Java-based real-time communication system built using core Java, socket programming, and multithreading.  
-The system follows a client–server architecture that allows multiple users to communicate simultaneously over a network.
-
-The application demonstrates strong Object-Oriented Programming (OOP) principles and modular system design.
+# Multi-User Chat Application
+### Java-Based TCP Client–Server System | OOP Java Project | SIT Pune
 
 ---
 
-## 🚀 Key Features
+## 1. Folder Structure
 
-- Real-time multi-user communication  
-- Client–Server architecture  
-- Thread-per-client concurrency model  
-- Channel-based messaging  
-- Private messaging support  
-- Organized message routing  
-- Graceful client connection and disconnection handling  
-- Scalable and modular OOP-based design  
-
----
-
-## 🏗️ System Architecture
-
-The project is structured into multiple layers:
-
-### 🔹 Communication Layer
-- Client  
-- ClientHandler (extends Thread)  
-- Socket management  
-
-### 🔹 Core Domain Layer
-- User  
-- Message (Abstract Class)  
-- TextMessage  
-- SystemMessage  
-- Channel  
-
-### 🔹 Service Layer
-- ChatService (Interface)  
-- MessageService (Interface)  
-- ChannelService (Interface)  
-- ChatServer  
-- MessageDispatcher  
-- ChannelManager  
+```
+MultiUserChat/
+├── src/
+│   └── chat/
+│       ├── Broadcastable.java      ← Interface (Abstraction)
+│       ├── ChatException.java      ← Custom Exception
+│       ├── Message.java            ← Data Transfer Object (Encapsulation)
+│       ├── UserSession.java        ← Session Metadata (Encapsulation)
+│       ├── ClientHandler.java      ← Per-Client Thread (Inheritance + Polymorphism)
+│       ├── ChatServer.java         ← Server Entry Point (implements Broadcastable)
+│       └── ChatClient.java         ← Client Application (dual-threaded)
+└── out/                            ← Compiled .class files (after javac)
+    └── chat/
+        └── *.class
+```
 
 ---
 
-## 🧠 OOP Concepts Implemented
+## 2. How to Compile
 
-- **Encapsulation** – Private data members with controlled access  
-- **Abstraction** – Interfaces to define service contracts  
-- **Inheritance** – Message hierarchy and Thread extension  
-- **Polymorphism** – Dynamic message processing  
-- **Composition** – Object collaboration between Server, Channel, and User  
-- **SOLID Principles** – Modular and maintainable design  
+Make sure Java 17+ is installed (`java --version`).
 
----
-
-## 🛠️ Technologies Used
-
-- Java (Core Java)  
-- Socket Programming  
-- Multithreading  
-- Java Collections Framework  
+```bash
+# From the MultiUserChat/ root directory:
+mkdir -p out
+javac -d out src/chat/*.java
+```
 
 ---
 
-## 👥 Team Contribution
+## 3. How to Run
 
-- Networking & Concurrency  
-- Core OOP Design  
-- Service Layer & Architecture  
-- Integration, Testing & Documentation  
+### Step 1 — Start the Server
+Open a terminal:
+```bash
+java -cp out chat.ChatServer
+# Or with a custom port:
+java -cp out chat.ChatServer 9090
+```
+Server output:
+```
+╔══════════════════════════════════════╗
+║   Multi-User Chat Server Started     ║
+║   Listening on port: 12345           ║
+╚══════════════════════════════════════╝
+```
+
+### Step 2 — Start Client 1 (new terminal)
+```bash
+java -cp out chat.ChatClient
+# Or connect to a remote host/port:
+java -cp out chat.ChatClient 192.168.1.10 12345
+```
+
+### Step 3 — Start Client 2 (another terminal)
+```bash
+java -cp out chat.ChatClient
+```
+
+### Step 4 — Chat!
+- Type any message and press Enter to broadcast to all connected users.
+- Type `/quit` to disconnect gracefully.
 
 ---
 
-## 🎯 Project Objective
+## 4. Sample Session Output
 
-To design and implement a scalable, real-time communication system using Java while applying strong object-oriented design principles and concurrent programming techniques.
+### Server Terminal
+```
+╔══════════════════════════════════════╗
+║   Multi-User Chat Server Started     ║
+║   Listening on port: 12345           ║
+╚══════════════════════════════════════╝
+[SERVER] Alice joined from 127.0.0.1
+[SERVER] Active connections: 1
+[SERVER] Bob joined from 127.0.0.1
+[SERVER] Active connections: 2
+[14:35] Alice: Hey everyone!
+[14:35] Bob: Hi Alice, how are you?
+[SERVER] Alice disconnected.
+[SERVER] Active connections: 1
+```
+
+### Client 1 Terminal (Alice)
+```
+[CLIENT] Connected to localhost:12345
+Enter your username:
+Alice
+[SERVER] Welcome, Alice! You are now connected.
+[SERVER] Bob has joined the chat.
+Hey everyone!
+[14:35] Alice: Hey everyone!
+[14:35] Bob: Hi Alice, how are you?
+/quit
+[CLIENT] Quitting...
+[CLIENT] Connection closed.
+```
+
+### Client 2 Terminal (Bob)
+```
+[CLIENT] Connected to localhost:12345
+Enter your username:
+Bob
+[SERVER] Welcome, Bob! You are now connected.
+[14:35] Alice: Hey everyone!
+Hi Alice, how are you?
+[14:35] Bob: Hi Alice, how are you?
+[SERVER] Alice has left the chat.
+```
+
+### Duplicate Username Attempt
+```
+Enter your username:
+Alice
+[SERVER] Username 'Alice' is already taken. Disconnecting.
+[CLIENT] Disconnected from server.
+```
 
 ---
 
-## 🔮 Future Enhancements
+## 5. OOP Pillars in This Project
 
-- GUI-based client interface  
-- Database integration for message persistence  
-- Role-based access control  
-- Encryption for secure communication  
-- Web-based version using Java frameworks  
+| Pillar        | Where Applied                                     |
+|---------------|---------------------------------------------------|
+| Encapsulation | `Message`, `UserSession`, `ClientHandler` — all fields private |
+| Inheritance   | `ClientHandler extends Thread`                    |
+| Polymorphism  | `ClientHandler` overrides `Thread.run()`          |
+| Abstraction   | `Broadcastable` interface decouples broadcast logic |
 
 ---
+
+## 6. Architecture Notes
+
+- **Thread Safety**: `CopyOnWriteArrayList` in `ChatServer` allows safe concurrent iteration during broadcasts even as clients connect/disconnect.
+- **Graceful Disconnect**: Detected by `readLine()` returning `null` (clean close).
+- **Abrupt Disconnect**: Detected by `IOException` thrown on socket read.
+- **ChatException**: Thrown for duplicate usernames, empty messages, and port binding failures.
+- **Message Format**: `[HH:MM] username: message` — produced by `Message.toString()`.
